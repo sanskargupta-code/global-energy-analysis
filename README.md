@@ -44,6 +44,14 @@ This notebook shall be on Primary Energy trends in the World 2000-2024. It:
 - analyzes how much the growth was from year to year, compound annual growth rate (CAGR) and the contribution of fossil fuel growth to the overall growth;
 - communicates results and discusses key limitations.
 
+### `country_comparison.ipynb`
+
+This notebook creates `data/processed/country_energy.csv` from the raw OWID
+CSV. It keeps country rows for the selected years and renames
+`renewables_electricity_share_pct` to `renewables_share_elec`. It then compares
+renewable electricity shares across countries and between the first and last
+years in the analysis period.
+
 ## Main findings
 
 The outcomes in the Notebook demonstrate that:
