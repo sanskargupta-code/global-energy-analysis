@@ -32,6 +32,8 @@ This notebook is the first look at the dataset. It:
 - Provides summary statistics and distributions of select measures.
 
 This exploration contributed to the decision of how to analyze the data for the main analysis. In other words, country comparisons use the rows with their ISO codes and global trends use the dataset's World row. Raw csv is not modified, it is modified in a working copy for analysis.
+The notebook saves its heatmap and distribution plots under
+`plots/01_data_exploration`.
 
 ### `energy_trends.ipynb`
 
@@ -43,6 +45,7 @@ This notebook shall be on Primary Energy trends in the World 2000-2024. It:
 - determines the proportion of the total primary energy accounted for by each energy source;
 - analyzes how much the growth was from year to year, compound annual growth rate (CAGR) and the contribution of fossil fuel growth to the overall growth;
 - communicates results and discusses key limitations.
+- saves its figures under `plots/02_energy_trends`.
 
 ### `country_comparison.ipynb`
 
@@ -50,7 +53,17 @@ This notebook creates `data/processed/country_energy.csv` from the raw OWID
 CSV. It keeps country rows for the selected years and renames
 `renewables_electricity_share_pct` to `renewables_share_elec`. It then compares
 renewable electricity shares across countries and between the first and last
-years in the analysis period.
+years in the analysis period. It saves charts under `plots/03_country_comparison`.
+
+### `energy_per_capita.ipynb`
+
+This notebook analyzes `total_energy_per_capita_kwh` from the raw OWID CSV.
+It filters country and territory rows and the selected years, treats
+zero-total-energy rows as missing, and saves reproducible PNG charts under
+`plots/04_energy_per_capita`.
+
+Generated notebook PNGs are ignored by Git and can be recreated by running each
+notebook.
 
 ## Main findings
 
