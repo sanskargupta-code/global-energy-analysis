@@ -49,14 +49,12 @@ Stores plots of its figures in `plots/02_energy_trends`.
 
 ### `country_comparison.ipynb`
 
-This notebook imports the ready-to-read `data/processed/country_energy.csv` file and
-compares renewable electricity shares in countries and compares first and second countries
-and previous years (for analysis period) It preserves charts with the extension
+This notebook compares renewable electricity shares across countries and territories
+using the prepared `data/processed/country_energy.csv` file. Before running it, run
+`python -m src.data_processing` from the repository root to create or refresh the CSV.
+The CSV is tracked in Git. This is the only notebook that uses the processed CSV;
+the other notebooks prepare their data from the raw OWID CSV. Its plots are saved to
 `plots/03_country_comparison`.
-
-Update the data files, run `python -m src.data_processing` from the repository root to create or update the data files.
-Update the pre-made CSV. The renewable electricity share is included in it.
-Total amount of electricity consumed by the notebook.
 
 ### `energy_per_capita.ipynb`
 
