@@ -57,7 +57,7 @@ def filter_years(data, start_year=START_YEAR, end_year=END_YEAR):
 
 
 def calculate_year_on_year_growth(data, value_column, year_column="year"):
-    # Calculate percentage growth compared to the previous year.
+    # Sort for the calculation, then return results in the caller's row order.
     for column in [year_column, value_column]:
         if column not in data.columns:
             raise ValueError(f"Missing column: {column}")
@@ -90,7 +90,7 @@ def calculate_year_on_year_growth(data, value_column, year_column="year"):
 
 
 def calculate_cagr(start_value, end_value, start_year, end_year):
-    # Calculate the average annual growth rate over the period.
+    # Use elapsed years rather than the number of observations.
     if start_year >= end_year:
         raise ValueError("end_year must be greater than start_year.")
 
@@ -105,20 +105,19 @@ def calculate_cagr(start_value, end_value, start_year, end_year):
 def calculate_energy_shares(
     data, source_columns, total_column="total_energy_twh"
 ):
-    # Calculate each energy source as a percentage of total energy.
     required = [total_column] + source_columns
     missing = [col for col in required if col not in data.columns]
 
     if missing:
         raise ValueError(f"Missing energy columns: {', '.join(missing)}")
 
+    # A zero total makes the share undefined, not meaningfully equal to zero.
     total = data[total_column].where(data[total_column] != 0)
 
     return data[source_columns].div(total, axis=0) * 100
 
 
 def compare_period(data, columns, start_year, end_year, year_column="year"):
-    # Compare values between the starting and ending years.
     if start_year >= end_year:
         raise ValueError("start_year must be less than end_year.")
 

@@ -43,6 +43,7 @@ def preprocess_energy_data(
 
     df = df.dropna(subset=["year"])
 
+    # Reject ambiguous country-year keys instead of keeping an arbitrary row.
     duplicate_count = df.duplicated(subset=["iso_code", "year"]).sum()
     if duplicate_count > 0:
         raise ValueError(
