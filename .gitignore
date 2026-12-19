@@ -3,9 +3,4 @@ __pycache__/
 .ipynb_checkpoints/
 # macOS
 .DS_Store
-.vscode
-plots/01_data_exploration/
-plots/02_energy_trends/
-plots/03_country_comparison/
-plots/04_energy_per_capita/
-plots/05_energy_and_emissions/
+.pytest_cache
