@@ -7,6 +7,7 @@ from src.energy_analysis import (
     START_YEAR,
     filter_countries,
     filter_years,
+    label_republic_of_congo,
     load_data,
 )
 
@@ -32,6 +33,7 @@ def preprocess_energy_data(
             f"Missing required columns: {', '.join(missing_columns)}"
         )
 
+    df = label_republic_of_congo(df)
     df = filter_countries(df)
     df = filter_years(df, START_YEAR, END_YEAR)
     df = df[source_columns].rename(

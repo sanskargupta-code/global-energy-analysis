@@ -1,153 +1,165 @@
+
 from pathlib import Path
 
 import pandas as pd
 
-# 2025 has fewer reported entities, so use the last fuller year as the default end.
+
 START_YEAR = 2000
 END_YEAR = 2024
 
 OWID_COUNTRY_CODES = {"OWID_KOS"}
 
 
-def load_data(path: str | Path) -> pd.DataFrame:
-    """Read the CSV at path, with a clear error if it is missing."""
+def load_data(path):
+    # Read the dataset and check whether the file exists.
     path = Path(path)
-    # Point to the missing file so it is easy to correct the path.
+
     if not path.exists():
         raise FileNotFoundError(f"Dataset not found: {path}")
+
     return pd.read_csv(path)
 
 
-def filter_countries(data: pd.DataFrame) -> pd.DataFrame:
-    """Keep country rows, including Kosovo's OWID-specific code."""
-    if "iso_code" not in data:
+def filter_countries(data):
+    # Remove aggregate rows but keep Kosovo.
+    if "iso_code" not in data.columns:
         raise ValueError("Country filtering needs an 'iso_code' column.")
 
-    # Keep Kosovo's OWID code; other OWID_-prefixed codes are aggregates.
-    iso_code = data["iso_code"].astype("string")
-    is_aggregate = iso_code.str.startswith("OWID_", na=False) & ~iso_code.isin(
-        OWID_COUNTRY_CODES
+    codes = data["iso_code"].astype("string")
+
+    aggregate = codes.str.startswith("OWID_", na=False)
+    aggregate = aggregate & ~codes.isin(OWID_COUNTRY_CODES)
+
+    return data.loc[data["iso_code"].notna() & ~aggregate].copy()
+
+
+def label_republic_of_congo(data: pd.DataFrame) -> pd.DataFrame:
+    """Use an unambiguous name for the Republic of Congo (COG)."""
+    if "country" not in data.columns or "iso_code" not in data.columns:
+        raise ValueError("Country labeling requires 'country' and 'iso_code'.")
+
+    labeled_data = data.copy()
+    labeled_data.loc[labeled_data["iso_code"].eq("COG"), "country"] = (
+        "Republic of Congo"
     )
-    is_country = data["iso_code"].notna() & ~is_aggregate
-    return data.loc[is_country].copy()
+    return labeled_data
 
 
-def filter_years(
-    data: pd.DataFrame,
-    start_year: int = START_YEAR,
-    end_year: int = END_YEAR,
-) -> pd.DataFrame:
-    """Return a copy containing records within an inclusive year range."""
+def filter_years(data, start_year=START_YEAR, end_year=END_YEAR):
+    # Keep only rows within the selected year range.
     if "year" not in data.columns:
         raise ValueError("Year filtering requires a 'year' column.")
+
     if start_year > end_year:
         raise ValueError("start_year must be less than or equal to end_year.")
 
-    # Return a copy so filtering never changes the source dataframe.
     return data.loc[data["year"].between(start_year, end_year)].copy()
 
 
-def calculate_year_on_year_growth(
-    data: pd.DataFrame,
-    value_column: str,
-    year_column: str = "year",
-) -> pd.Series:
-    """Return percent growth for consecutive years, sorted by year."""
-    for column in (year_column, value_column):
-        if column not in data:
+def calculate_year_on_year_growth(data, value_column, year_column="year"):
+    # Calculate percentage growth compared to the previous year.
+    for column in [year_column, value_column]:
+        if column not in data.columns:
             raise ValueError(f"Missing column: {column}")
+
     if data[year_column].isna().any():
         raise ValueError("Year values cannot be missing.")
+
     if data[year_column].duplicated().any():
         raise ValueError("Year values must be unique.")
+
     if not pd.api.types.is_numeric_dtype(data[year_column]):
         raise TypeError("Year values must be numeric.")
 
-    ordered = data.sort_values(year_column)
-    previous_value = ordered[value_column].shift()
-    previous_year = ordered[year_column].shift()
+    sorted_data = data.sort_values(year_column)
+
+    previous_value = sorted_data[value_column].shift()
+    previous_year = sorted_data[year_column].shift()
+
     growth = (
-        ordered[value_column].div(previous_value.where(previous_value.ne(0))) - 1
+        sorted_data[value_column]
+        .div(previous_value.where(previous_value.ne(0))) - 1
     ) * 100
-    growth = growth.where(ordered[year_column].sub(previous_year).eq(1))
+
+    # Growth is calculated only when the previous year is consecutive.
+    growth = growth.where(
+        sorted_data[year_column] - previous_year == 1
+    )
+
     return growth.reindex(data.index)
 
 
-def calculate_cagr(
-    start_value: float,
-    end_value: float,
-    start_year: int,
-    end_year: int,
-) -> float:
-    """Return compound annual growth as a percentage."""
+def calculate_cagr(start_value, end_value, start_year, end_year):
+    # Calculate the average annual growth rate over the period.
     if start_year >= end_year:
         raise ValueError("end_year must be greater than start_year.")
+
     if start_value <= 0 or end_value <= 0:
         raise ValueError("CAGR requires positive start and end values.")
 
-    return ((end_value / start_value) ** (1 / (end_year - start_year)) - 1) * 100
+    years = end_year - start_year
+
+    return ((end_value / start_value) ** (1 / years) - 1) * 100
 
 
 def calculate_energy_shares(
-    data: pd.DataFrame,
-    source_columns: list[str],
-    total_column: str = "total_energy_twh",
-) -> pd.DataFrame:
-    """Return source shares as percentages of the reported total."""
-    required_columns = [total_column, *source_columns]
-    missing_columns = [column for column in required_columns if column not in data]
-    if missing_columns:
-        raise ValueError(f"Missing energy columns: {', '.join(missing_columns)}")
+    data, source_columns, total_column="total_energy_twh"
+):
+    # Calculate each energy source as a percentage of total energy.
+    required = [total_column] + source_columns
+    missing = [col for col in required if col not in data.columns]
 
-    total = data[total_column].where(data[total_column].ne(0))
-    return data[list(source_columns)].div(total, axis=0) * 100
+    if missing:
+        raise ValueError(f"Missing energy columns: {', '.join(missing)}")
+
+    total = data[total_column].where(data[total_column] != 0)
+
+    return data[source_columns].div(total, axis=0) * 100
 
 
-def compare_period(
-    data: pd.DataFrame,
-    columns: list[str],
-    start_year: int,
-    end_year: int,
-    year_column: str = "year",
-) -> pd.DataFrame:
-    """Compare measures at two years; zero starts have undefined percent change."""
+def compare_period(data, columns, start_year, end_year, year_column="year"):
+    # Compare values between the starting and ending years.
     if start_year >= end_year:
         raise ValueError("start_year must be less than end_year.")
 
-    required_columns = [year_column, *columns]
-    missing_columns = [column for column in required_columns if column not in data]
-    if missing_columns:
-        raise ValueError(f"Missing comparison columns: {', '.join(missing_columns)}")
+    required = [year_column] + columns
+    missing = [col for col in required if col not in data.columns]
 
-    start_rows = data.loc[data[year_column].eq(start_year), columns]
-    end_rows = data.loc[data[year_column].eq(end_year), columns]
-    if len(start_rows) != 1:
+    if missing:
+        raise ValueError(f"Missing comparison columns: {', '.join(missing)}")
+
+    start = data.loc[data[year_column] == start_year, columns]
+    end = data.loc[data[year_column] == end_year, columns]
+
+    if len(start) != 1:
         raise ValueError(
-            f"Expected exactly one row for {start_year}; "
-            f"found {len(start_rows)}."
-        )
-    if len(end_rows) != 1:
-        raise ValueError(
-            f"Expected exactly one row for {end_year}; "
-            f"found {len(end_rows)}."
+            f"Expected exactly one row for {start_year}; found {len(start)}."
         )
 
-    start_values = start_rows.iloc[0]
-    end_values = end_rows.iloc[0]
-    missing_values = start_values.isna() | end_values.isna()
+    if len(end) != 1:
+        raise ValueError(
+            f"Expected exactly one row for {end_year}; found {len(end)}."
+        )
+
+    start = start.iloc[0]
+    end = end.iloc[0]
+
+    missing_values = start.isna() | end.isna()
+
     if missing_values.any():
-        missing_measures = missing_values.index[missing_values].tolist()
+        missing_columns = missing_values[missing_values].index.tolist()
         raise ValueError(
-            f"Missing start or end values for: {', '.join(missing_measures)}"
+            f"Missing start or end values for: {', '.join(missing_columns)}"
         )
 
-    absolute_change = end_values - start_values
-    percent_change = absolute_change.div(start_values.where(start_values.ne(0))) * 100
-    return pd.DataFrame(
-        {
-            "start_value": start_values,
-            "end_value": end_values,
-            "absolute_change": absolute_change,
-            "percent_change": percent_change,
-        }
-    ).rename_axis("measure")
+    change = end - start
+    percent_change = change.div(start.where(start != 0)) * 100
+
+    result = pd.DataFrame({
+        "start_value": start,
+        "end_value": end,
+        "absolute_change": change,
+        "percent_change": percent_change
+    })
+
+    return result.rename_axis("measure")

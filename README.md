@@ -1,140 +1,230 @@
 # Global Energy Trends Analysis
 
-## About the project
+## About the Project
+In this project, students will investigate global changes in energy use over time. It is based on data from [Our World in Data (OWID)](https://ourworldindata.org/energy) to explore energy trends around the world from 2000 to 2024.
 
-The project focuses on the changes in the use of energy around the world. The data I used was from the Our World in Data (OWID) website, and I worked on two Jupyter notebooks, one to understand the data and to look at the quality of the data, and the other to take a closer look at the changes in energy use globally from 2000 to 2024.
+Primary energy consumption and contribution of fossil fuels, renewable energy and nuclear energy are the primary focus. The project also examines the trend of renewable electricity adoption by country, energy usage per capita and the connection of renewable electricity to carbon intensity.
 
-The primary energy use and share of fossil fuel, renewables and nuclear energy is the main focus. This is not predicting future energy use, but rather to understand how changes in energy use have occurred over time.
+The goal is to comprehend historical changes in energy use, not to predict future energy consumption, by analysing and visualising data.
 
 ## Dataset
 
-Additional information about energy can be found in the Energy section of Our World in Data.  
-  https://ourworldindata.org/energy
-This file should be available locally, as indicated by the notebooks.
-- Number of rows and columns when notebooks were run: 19,494 rows by 130 columns.
-- **Main analysis period:** 2000–2024.
-The global-trends analysis's main unit is terawatt-hours (TWh).
+The data for this dataset comes from the Our World in Data Energy section.
 
-The data comprises country and regional levels of data series and global and other aggregated levels of data. It covers indicators like total energy, per-capita, electricity generation, energy shares, energy by source and annual changes.
+**Source:** https://ourworldindata.org/energy
 
-## Project files
+The original csv file is located in data/raw/owid_energy.csv.
 
-### `data_exploration.ipynb`
+The size of the dataset: 19,494 rows and 130 columns, when seen.
+- Main analysis period: 2000–2024.
+- Global energy analysis is performed in terawatt-hours (TWh) of energy.
 
-The data set has been viewed in this notebook for the first time. It:
+This dataset includes data for countries, regions and global aggregates. It contains indicators on levels of primary energy, generation of electricity, energy sources, per-capita energy use and emissions.
 
-- sizes and groups together OWID CSV;
-- returns the number of entities in the case of the ISO Country Codes and checks if there are no rows with ISO Country Code;
-- Ensures that each row is unique and that there are no country-year combinations.
-- compares the data coverage to previous years including the reduced coverage for 2025;
-- identifies the missing and zero data points for selected energy measures;
-- creates a heatmap to show how missing data varies by year;
-- Provides summary statistics and distributions of select measures.
+The project uses the `World` aggregate for global analysis instead of adding together country records. Comparisons by country/territory are done with country/territory codes.
 
-This exploration contributed to the decision of how to analyze the data for the main analysis. That is, country comparisons will be based on the rows that contain the ISO codes, and global trends will be based on the World row in the dataset. The csv file is never modified, it is a working copy for analysis.
-The heatmap and distribution plots are stored in the notebook.
-`plots/01_data_exploration`.
+The structure of the project and the notebooks.
 
-### `energy_trends.ipynb`
+### 1. `data_exploration.ipynb`
 
-This notebook is to contain information on Primary Energy trends in the World 2000-2024. It:
+The main analysis is conducted in this notebook, which is used to learn about the dataset first.
 
-- decides to report on the `World` aggregate instead of the country/region aggregates;
-Compares overall primary energy use at the beginning and end of the time period;
-- compares the properties of fossil fuels and renewable and nuclear energy;
-- indicates the percentage of the total primary energy that is supplied by each energy source;
-- analyzes how much the growth was from year to year, compound annual growth rate (CAGR) and the contribution of fossil fuel growth to the overall growth;
-Communicates results and discusses important limitations.
-Stores plots of its figures in `plots/02_energy_trends`.
+It covers:
 
-### `country_comparison.ipynb`
+- Checking the number of rows, columns and entities in the dataset.
+- Validating country code in ISO format and determining if records are part of an aggregate.
+- Identifying repeating rows and country-year combinations.
+Reviewing coverage across years, including 2025 (where there is lower coverage).
+- Finding missing and zero values of selected energy indicators.
+- Generate a heatmap of missing data over the years.
+- Summarising data and comparing the distributions of some variables.
 
-This notebook compares renewable electricity shares across countries and territories
-using the prepared `data/processed/country_energy.csv` file. Before running it, run
-`python -m src.data_processing` from the repository root to create or refresh the CSV.
-The CSV is tracked in Git. This is the only notebook that uses the processed CSV;
-the other notebooks prepare their data from the raw OWID CSV. Its plots are saved to
-`plots/03_country_comparison`.
+Data from this notebook were used to determine the data to be prepared for the rest of the work. No changes are made to the original CSV during exploration.
 
-### `energy_per_capita.ipynb`
+Plots are saved in `plots/01_data_exploration/`.
 
-The analysis of this notebook is based on the raw OWID CSV `total_energy_per_capita_kwh`.
-It filters country and territory rows and the selected years, treats
-Saves reproducible png charts for zero-total-energy rows as missing.
-`plots/04_energy_per_capita`.
+### 2. `energy_trends.ipynb`
 
-All-generated notebook PNGs are ignored by Git and can be re-generated by running each
-notebook.
+This notebook is an analysis of primary energy consumption across the world from 2000 to 2024.
 
-## Main findings
+It covers:
 
-The results in the Notebook illustrate that:
+- Total global primary energy consumption (TPPEC) changes.
+Comparing the consumption of fossil fuels, renewable and nuclear energy.
+- Working out the percentage contribution of each energy source.
+- Analysing year-on-year growth.
+- Computing compound annual growth rate (CAGR).
+- Measuring the contribution of fossil fuels to the overall increase in energy consumption.
+- Discussing the main findings and limitations.
 
-- Global primary energy use increased from **105,981.39 TWh in 2000** to **164,494.10 TWh in 2024**, a rise of **55.21%**.
-During the same time period, there was a 50.93% growth in fossil-fuel energy consumption.
-The use of renewable energy grew 260.33%. It's a relatively big jump off a low base.
-Nuclear power increased by 9.09%.
-The compound annual growth rate (CAGR) of total primary energy use was **1.85%**.
-The total primary energy use increased by 82.20% of fossil fuel.
+For this analysis, the `World` aggregate is used to eliminate "double counting" of country and regional records.
 
-The series and period selected are representative of the world. These should not be taken as information on the causes of changes in energy use.
+Plots are saved in `plots/02_energy_trends/`.
 
-Data-handling and limitations were discussed.The handling of data and limitations were discussed.
+### 3. `country_comparison.ipynb`
 
-More than just individual countries is included in the `country` column. It also has areas as well as historical geographical entities and series of aggregates. If a standard ISO-coded entity is not used, then these records will not be included in country-level comparisons in the exploration notebook. The row supplied by OWID for the global analysis is included in the main notebook.
+This notebook offers a comparison of the percentage of electricity produced from renewable energy use by countries and territories.
 
-The exploration notebook also specifies zero values which seem to be missing data in certain instances. These are not modified on the working analysis copy, but are considered to be missing. Keep in mind that a zero doesn't necessarily indicate a value is not present, it may be a reported value.
+It is based on the pre-prepared file data/processed/country_energy.csv.
 
-The primary-energy indicators are not in direct relation to electricity generation or energy usage by end-users. Data sets also use different accounting methods which impact the representation of sources. In addition, the extent of coverage for some primary-energy measures applies only at the national level and comparisons should only be made if the data is available.
+Run this notebook from the repository root, after creating the processed file.
 
-The year-on-year drop in 2009 and in 2020 are concurrent with significant world events referred to in the notebook. This is not enough to make an assumption that these events were the only causes for the changes.
+```bash
+python -m src.data_processing
+```
+
+This analysis covers comparisons between the countries, as well as the share of renewable electricity in the total electricity supply during the chosen time period.
+
+Plots will be stored in the folder `plots/03_country_comparison/`.
+
+### 4. `energy_per_capita.ipynb`
+
+This notebook examines energy use per capita (total_energy_per_capita_kwh indicator in original OWID dataset).
+
+It examines:
+
+- Per capita energy consumption changes in the world.
+- Nations with the biggest energy consumption per capita.
+- Changes between 2000 and 2024.
+- Energy use per capita by country.
+
+Analysis employs raw csv, and treats zeros as suitable missing data.
+
+Plots are stored in the `plots/04_energy_per_capita/`.
+
+### 5. `energy_and_emissions.ipynb`
+
+This is an exploration of the link between energy use and renewable electricity and carbon intensity.
+
+It includes:
+
+- Variation in global electricity carbon intensity and energy use.
+- Energy use relative to carbon intensity.
+Analyzing the correlation between Renewable Electricity Share and Carbon Intensity.
+Comparing countries in terms of renewable electricity share and carbon intensity.
+- Relationship between selected energy indicators (Correlation analysis).
+
+Care must be taken with the interpretation of the results, as correlation does not imply causation.
+
+Plots are saved in `plots/05_energy_and_emissions/`.
+
+## Main Findings
+
+The energy analysis results for the world region for the year 2000-2024 were obtained as follows:
+
+- Global primary energy consumption increased from **105,981.39 TWh in 2000** to **164,494.10 TWh in 2024**, an increase of **55.21%**.
+Fossil Fuel energy consumption rose by **50.93%**.
+The consumption of renewable energy grew by 260.33%, but from a very low base.
+There was a rise of 9.09% in the use of nuclear energy.
+Total Primary energy consumption growth rate has been **1.85% CAGR**.
+Over this period, the absolute increase in total primary energy consumption has been represented by fossil fuels (**82.20%** of the total increase).
+
+As seen in these results, the amount of renewable energy increased significantly, while the fossil fuel-based energy consumption remained the dominant share of the increase in primary energy demand.
+
+## Limitations
+
+There are a few limitations to consider when interpreting the results:
+
+Countries, regions, historical geographical entities (hge) and aggregate records are included in the dataset. Not all entities are country-specific.
+The records are coded according to ISO codes for comparisons at country level and according to the aggregate `World` for global analysis.
+Caution must be exercised in interpreting missing values and zeros. A zero is not necessarily indicating the absence of data but also it can be a true reported value.
+Primary energy consumption is not equal to electricity generation and final energy consumption. These measures should not be used as alternatives.
+There is variation in the representation of the energy sources due to the use of different energy accounting methods.
+Comparisons across indicators and years may be impacted due to varying data coverage.
+Events like 2009 and 2020 may be linked to major global events but it cannot be determined that these events have been responsible for changes.
+Correlation cannot indicate cause and effect.
 
 ## Requirements
 
-Python packages that are used in the notebooks are:
+The project uses Python and the following packages:
 
 - `pandas`
 - `numpy`
 - `matplotlib`
 - `seaborn`
-- Jupyter/IPython's IPython, which provides the same functionality as its parent package Jupyter.
+- `ipython`
+- `jupyter`
 
-Unlike the above-mentioned modules, Python is a part of the standard library included in the language and thus is not installed separately.
+File and path operations also use the standard library of Python.
 
-The project will be carried out as follows:
+## How to Run the Project
 
-Download/clone project repository.
-3. Save the CSV file in the data/raw/owid_energy.csv file.
-Note: You should also have the helper module src/energy_analysis.py. This file is for importing functions and year settings into the notebooks.
+### 1. Clone the repository
 
-4. Install the following packages:
+```bash
+git clone <your-repository-url>
+cd global-energy-analysis
+```
 
-   ```bash
-   pip install pandas numpy matplotlib seaborn ipython jupyter
-   ```
+### 2. Install and set up a virtual environment (optional)
 
-5. Start Jupyter from the project folder:
+On macOS/Linux:
 
-   ```bash
-   jupyter notebook
-   ```
+```bash
+python -m venv venv
+source venv/bin/activate
+```
 
-Before running `country_comparison.ipynb`, generate its prepared input:
+### 3. Install packages required.
 
-   ```bash
-   python -m src.data_processing
-   ```
+```bash
+pip install pandas numpy matplotlib seaborn ipython jupyter pytest
+```
 
-Run the notebooks `data_exploration.ipynb` first and then `energy_trends.ipynb.
+### 4. Check the dataset
 
-The notebooks now search for the project folder from where they are started with Jupyter. The easiest way to ensure that the expected paths work is to run Jupyter from the repository root.
+Make sure the OWID CSV file is available at:
 
-## Generative AI use
+```text
+data/raw/owid_energy.csv
+```
 
-The notebooks were reviewed with the support of Generative AI to identify potential areas for improvement and create project documentation. Compared the suggestions to project files and take responsibility for the analysis and final work.
+### 5. Create processed country data
 
-The list of prompts that are used with generative AI tools is available in a separate file: GENAI_PROMPTS.md. This should be the actual prompts that were used during the project.
+From the root of the repository execute this command:
+
+```bash
+python -m src.data_processing
+```
+
+This makes/updates:
+
+```text
+data/processed/country_energy.csv
+```
+
+### 6. Start Jupyter Notebook
+
+```bash
+jupyter notebook
+```
+
+Execute notebooks from the root of the repository to ensure that the paths of the project are correct.
+
+A suggested order is:
+
+1. `data_exploration.ipynb`
+2. `energy_trends.ipynb`
+3. `country_comparison.ipynb`
+4. `energy_per_capita.ipynb`
+5. `energy_and_emissions.ipynb`
+
+### 7. Run the tests
+
+From the repository root:
+
+```bash
+python -m pytest -v
+```
+
+The tests test data-processing functions and calculations of the helper module.
+
+## Generative AI Use
+
+This project was developed with the support of generative AI tools to review code, offer suggestions for improvement, assist in debugging, and aid in documentation.
+
+The suggestions were given consideration and modified according to the project. Final code, analysis, visualisations and interpretation of the results is my responsibility.
+
+The development prompts are recorded in `GENAI_PROMPTS.md`.
 
 ## Author
-
-Please be sure to enter your name and course information before submitting.
