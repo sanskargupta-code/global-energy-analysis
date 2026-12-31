@@ -1,207 +1,114 @@
-# Global Energy Trends Analysis
+## Introduction
 
-## About the Project
-In this project, students will investigate global changes in energy use over time. It is based on data from [Our World in Data (OWID)](https://ourworldindata.org/energy) to explore energy trends around the world from 2000 to 2024.
+This project explores global energy trends from 2000 to 2024 using the OWID Energy dataset. It looks at primary energy consumption, fossil fuels, renewable and nuclear energy, electricity generation and carbon intensity.
 
-Primary energy consumption and contribution of fossil fuels, renewable energy and nuclear energy are the primary focus. The project also examines the trend of renewable electricity adoption by country, energy usage per capita and the connection of renewable electricity to carbon intensity.
+I used Python for data cleaning, analysis, calculations and visualisation. The project also includes country comparisons and a Spearman correlation test to study the relationship between renewable electricity share and carbon intensity.
 
-The goal is to comprehend historical changes in energy use, not to predict future energy consumption, by analysing and visualising data.
+The main goal is to understand how global energy use has changed over time.
+
+## Project Objectives
+
+- Analyse changes in global energy consumption.
+- Compare fossil fuel, renewable and nuclear energy trends.
+- Identify countries with higher renewable electricity shares.
+- Compare energy consumption per person.
+- Study the relationship between renewable electricity and carbon intensity.
+- Check missing values and data quality.
+
+## Research Questions
+
+- How has global energy consumption changed between 2000 and 2024?
+- How has the energy mix changed over this period?
+- Which countries have the highest renewable electricity shares?
+- How does energy consumption per person differ across countries?
+- Is renewable electricity share related to carbon intensity?
 
 ## Dataset
 
-The data for this dataset comes from the Our World in Data Energy section.
+The project uses the **OWID Energy dataset** from [Our World in Data](https://ourworldindata.org/energy).
 
-**Source:** https://ourworldindata.org/energy
+- Raw file: `data/raw/owid_energy.csv`
+- Processed file: `data/processed/country_energy.csv`
+- Time period: 2000–2024
+- Original dataset: 19,494 rows and 130 columns
+- Primary energy consumption: TWh
+- Carbon intensity: gCO2e/kWh
 
-The original csv file is located in data/raw/owid_energy.csv.
+Global analysis uses `World` records, while country comparisons mainly use records with valid ISO codes. Kosovo was retained, and other OWID aggregate codes were excluded.
 
-The size of the dataset: 19,494 rows and 130 columns, when seen.
-- Main analysis period: 2000–2024.
-- Global energy analysis is performed in terawatt-hours (TWh) of energy.
+The processed dataset is generated using `src/data_processing.py`.
 
-This dataset includes data for countries, regions and global aggregates. It contains indicators on levels of primary energy, generation of electricity, energy sources, per-capita energy use and emissions.
+## Notebooks
 
-The project uses the `World` aggregate for global analysis instead of adding together country records. Comparisons by country/territory are done with country/territory codes.
+The analysis is divided into five notebooks:
 
-The structure of the project and the notebooks.
+1. **data_exploration.ipynb** – Checks dataset structure, data types, missing values, duplicates, zero values and country-year coverage.
 
-### 1. `data_exploration.ipynb`
+2. **energy_trends.ipynb** – Analyses global energy consumption, energy-source shares, yearly growth and CAGR.
 
-The main analysis is conducted in this notebook, which is used to learn about the dataset first.
+3. **country_comparison.ipynb** – Compares renewable electricity shares across countries and includes a separate Republic of Congo analysis.
 
-It covers:
+4. **energy_per_capita.ipynb** – Studies global and country-level energy consumption per person, including changes between 2000 and 2024.
 
-- Checking the number of rows, columns and entities in the dataset.
-- Validating country code in ISO format and determining if records are part of an aggregate.
-- Identifying repeating rows and country-year combinations.
-Reviewing coverage across years, including 2025 (where there is lower coverage).
-- Finding missing and zero values of selected energy indicators.
-- Generate a heatmap of missing data over the years.
-- Summarising data and comparing the distributions of some variables.
+5. **energy_and_emissions.ipynb** – Analyses electricity generation, carbon intensity and the relationship between renewable electricity share and carbon intensity using Spearman correlation.
 
-Data from this notebook were used to determine the data to be prepared for the rest of the work. No changes are made to the original CSV during exploration.
+## Python Libraries
 
-Plots are saved in `plots/01_data_exploration/`.
+| Library | Purpose |
+|---|---|
+| Pandas, NumPy | Data handling and calculations |
+| Matplotlib, Seaborn | Visualisations |
+| SciPy | Statistical testing |
+| Statsmodels | Statistical analysis |
+| Jupyter, IPython, ipykernel | Notebook environment |
+| pytest | Automated testing |
 
-### 2. `energy_trends.ipynb`
+## Installation
 
-This notebook is an analysis of primary energy consumption across the world from 2000 to 2024.
-
-It covers:
-
-- Total global primary energy consumption (TPPEC) changes.
-Comparing the consumption of fossil fuels, renewable and nuclear energy.
-- Working out the percentage contribution of each energy source.
-- Analysing year-on-year growth.
-- Computing compound annual growth rate (CAGR).
-- Measuring the contribution of fossil fuels to the overall increase in energy consumption.
-- Discussing the main findings and limitations.
-
-For this analysis, the `World` aggregate is used to eliminate "double counting" of country and regional records.
-
-Plots are saved in `plots/02_energy_trends/`.
-
-### 3. `country_comparison.ipynb`
-
-This notebook offers a comparison of the percentage of electricity produced from renewable energy use by countries and territories.
-
-It is based on the pre-prepared file data/processed/country_energy.csv.
-
-Run this notebook from the repository root, after creating the processed file.
+Clone the repository:
 
 ```bash
-python -m src.data_processing
-```
-
-This analysis covers comparisons between the countries, as well as the share of renewable electricity in the total electricity supply during the chosen time period.
-
-Plots will be stored in the folder `plots/03_country_comparison/`.
-
-### 4. `energy_per_capita.ipynb`
-
-This notebook examines energy use per capita (total_energy_per_capita_kwh indicator in original OWID dataset).
-
-It examines:
-
-- Per capita energy consumption changes in the world.
-- Nations with the biggest energy consumption per capita.
-- Changes between 2000 and 2024.
-- Energy use per capita by country.
-
-Analysis employs raw csv, and treats zeros as suitable missing data.
-
-Plots are stored in the `plots/04_energy_per_capita/`.
-
-### 5. `energy_and_emissions.ipynb`
-
-This is an exploration of the link between energy use and renewable electricity and carbon intensity.
-
-It includes:
-
-- Variation in global electricity carbon intensity and energy use.
-- Energy use relative to carbon intensity.
-Analyzing the correlation between Renewable Electricity Share and Carbon Intensity.
-Comparing countries in terms of renewable electricity share and carbon intensity.
-- Relationship between selected energy indicators (Correlation analysis).
-
-Care must be taken with the interpretation of the results, as correlation does not imply causation.
-
-Plots are saved in `plots/05_energy_and_emissions/`.
-
-## Main Findings
-
-The energy analysis results for the world region for the year 2000-2024 were obtained as follows:
-
-- Global primary energy consumption increased from **105,981.39 TWh in 2000** to **164,494.10 TWh in 2024**, an increase of **55.21%**.
-Fossil Fuel energy consumption rose by **50.93%**.
-The consumption of renewable energy grew by 260.33%, but from a very low base.
-There was a rise of 9.09% in the use of nuclear energy.
-Total Primary energy consumption growth rate has been **1.85% CAGR**.
-Over this period, the absolute increase in total primary energy consumption has been represented by fossil fuels (**82.20%** of the total increase).
-
-As seen in these results, the amount of renewable energy increased significantly, while the fossil fuel-based energy consumption remained the dominant share of the increase in primary energy demand.
-
-## Limitations
-
-There are a few limitations to consider when interpreting the results:
-
-Countries, regions, historical geographical entities (hge) and aggregate records are included in the dataset. Not all entities are country-specific.
-The records are coded according to ISO codes for comparisons at country level and according to the aggregate `World` for global analysis.
-Caution must be exercised in interpreting missing values and zeros. A zero is not necessarily indicating the absence of data but also it can be a true reported value.
-Primary energy consumption is not equal to electricity generation and final energy consumption. These measures should not be used as alternatives.
-There is variation in the representation of the energy sources due to the use of different energy accounting methods.
-Comparisons across indicators and years may be impacted due to varying data coverage.
-Events like 2009 and 2020 may be linked to major global events but it cannot be determined that these events have been responsible for changes.
-Correlation cannot indicate cause and effect.
-
-## Requirements
-
-The project uses Python and the following packages:
-
-- `pandas`
-- `numpy`
-- `matplotlib`
-- `seaborn`
-- `ipython`
-- `jupyter`
-
-File and path operations also use the standard library of Python.
-
-## How to Run the Project
-
-### 1. Clone the repository
-
-```bash
-git clone <your-repository-url>
+git clone https://github.com/sanskargupta-code/global-energy-analysis.git
 cd global-energy-analysis
 ```
 
-### 2. Install and set up a virtual environment (optional)
+Create and activate a virtual environment.
 
-On macOS/Linux:
-
+**macOS/Linux:**
 ```bash
-python -m venv venv
+python3 -m venv venv
 source venv/bin/activate
 ```
 
-### 3. Install packages required.
+**Windows:**
+```bash
+py -m venv venv
+venv\Scripts\activate
+```
+
+Install dependencies:
 
 ```bash
-pip install pandas numpy matplotlib seaborn ipython jupyter pytest
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python -m pip install pytest
 ```
 
-### 4. Check the dataset
+## Running the Project
 
-Make sure the OWID CSV file is available at:
-
-```text
-data/raw/owid_energy.csv
-```
-
-### 5. Create processed country data
-
-From the root of the repository execute this command:
+Generate the processed dataset:
 
 ```bash
 python -m src.data_processing
 ```
 
-This makes/updates:
-
-```text
-data/processed/country_energy.csv
-```
-
-### 6. Start Jupyter Notebook
+Start Jupyter:
 
 ```bash
-jupyter notebook
+python -m jupyter notebook
 ```
 
-Execute notebooks from the root of the repository to ensure that the paths of the project are correct.
-
-A suggested order is:
+Run the notebooks in this order:
 
 1. `data_exploration.ipynb`
 2. `energy_trends.ipynb`
@@ -209,22 +116,29 @@ A suggested order is:
 4. `energy_per_capita.ipynb`
 5. `energy_and_emissions.ipynb`
 
-### 7. Run the tests
-
-From the repository root:
+To run the tests:
 
 ```bash
 python -m pytest -v
 ```
 
-The tests test data-processing functions and calculations of the helper module.
+## Main Findings
+
+- Global primary energy consumption increased from **105,981.39 TWh in 2000 to 164,494.10 TWh in 2024**, an increase of 55.21% (CAGR: 1.85%).
+- Fossil fuel consumption increased by 50.93% and accounted for 82.20% of the total increase in global energy consumption.
+- Renewable primary energy consumption grew by 260.33%. Its share increased from 3.52% to 8.16%, while nuclear energy consumption increased by 9.09%.
+- The 2024 country comparison included 195 entities. Spearman's correlation was **-0.894**, with a p-value of approximately **4.115 × 10⁻⁶⁹**, indicating a strong negative relationship between renewable electricity share and carbon intensity.
+- Year-on-year changes showed a correlation of -0.835 across 24 observations.
+- Global energy consumption per person had a CAGR of 0.67%. Singapore recorded the largest absolute increase among entities with populations of at least one million.
+
+## Limitations
+
+- The dataset includes countries, territories, regions and historical entities.
+- Missing values and differences in data coverage can affect comparisons.
+- Primary energy consumption and electricity generation represent different measurements.
+- Country comparisons can be influenced by population, geography and electricity system size.
+- Correlation does not establish causation.
 
 ## Generative AI Use
 
-This project was developed with the support of generative AI tools to review code, offer suggestions for improvement, assist in debugging, and aid in documentation.
-
-The suggestions were given consideration and modified according to the project. Final code, analysis, visualisations and interpretation of the results is my responsibility.
-
-The development prompts are recorded in `GENAI_PROMPTS.md`.
-
-## Author
+I used generative AI tools for some help with code review, understanding statistical concepts and improving documentation. I checked the suggestions against my code and dataset before making changes and reviewed the final results myself.
